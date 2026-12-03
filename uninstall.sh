@@ -24,7 +24,7 @@ rm -rf "$LS"/{spotlight-tahoe,tahoe-cc,tahoe-menus,tahoe-osd,tahoe-bartint,tahoe
        "$LS"/applications/{local.spotlight.desktop,local.tahoecc.desktop,mac-trash.desktop,org.kde.konsole.desktop} \
        "$LS"/applications/local.dock-{1..9}.desktop \
        "$HOME/.config/fontconfig/conf.d/99-tahoe-rendering.conf" "$HOME/.config/plasma-workspace/env/wavetask.sh"
-rm -f "$BIN"/{spotlight-search,tahoe-cc,dock-number,konsole-hide-toolbars,systemsettings-stable,tahoe-health-check,tahoe-kirigami-tabs,tahoe-appearance,tahoe-corners,tahoe-gtk-corners,tahoe-konsole}
+rm -f "$BIN"/{spotlight-search,tahoe-cc,dock-number,konsole-hide-toolbars,systemsettings-stable,tahoe-health-check,tahoe-kirigami-tabs,tahoe-appearance,tahoe-corners,tahoe-corners-rebuild,tahoe-gtk-corners,tahoe-konsole}
 for f in "$HOME"/.config/gtk-{3,4}.0/gtk.css; do [ -f "$f" ] && sed -i "/TAHOE-CORNERS BEGIN/,/TAHOE-CORNERS END/d" "$f"; done
 rm -rf "$LS"/plasma/desktoptheme/MacTahoe-Light-Clear "$LS"/aurorae/themes/MacTahoe-Light-Windows "$LS"/konsole/SequoiaGlassLight.{profile,colorscheme}
 rm -f "$LS"/icons/hicolor/scalable/places/tahoe-sb-*.svg

@@ -1,0 +1,39 @@
+#!/bin/bash
+# Rebuild KDE Rounded Corners (kwin4_effect_shapecorners) when KWin was upgraded but the installed
+# effect is still built for the old KWin ("built for a different version of KWin" in the journal ->
+# square corners). Builds the effect from source and copies it over the packaged one.
+# Usage: tahoe-corners-rebuild [--force]   (needs sudo for the copy into /usr)
+set -e
+D=$(ls -d /usr/lib*/qt6/plugins/kwin/effects /usr/lib/*/qt6/plugins/kwin/effects 2>/dev/null | head -1)
+[ -n "$D" ] || { echo "KWin effects dir not found"; exit 1; }
+SO=$D/plugins/kwin4_effect_shapecorners.so
+[ -f "$SO" ] || [ "$1" = "--force" ] || { echo "KDE Rounded Corners is not installed (see README)"; exit 0; }
+want=$(kwin_wayland --version 2>/dev/null | grep -o '[0-9][0-9.]*' | head -1)
+have=$(strings "$SO" 2>/dev/null | grep -o 'EffectPluginFactory6[0-9.]*' | head -1 | sed 's/EffectPluginFactory//')
+if [ "$1" != "--force" ] && [ "$have" = "$want" ]; then echo "rounded corners OK (KWin $want)"; exit 0; fi
+echo "rebuilding rounded corners: plugin=${have:-?} kwin=$want"
+. /etc/os-release
+case " $ID $ID_LIKE " in
+  *" fedora "*)
+    missing=""
+    for p in git cmake gcc-c++ extra-cmake-modules kwin-devel qt6-qtbase-devel qt6-qtbase-private-devel kf6-kconfigwidgets-devel \
+             kf6-kcmutils-devel kf6-ki18n-devel libepoxy-devel wayland-devel libdrm-devel; do
+      rpm -q "$p" >/dev/null 2>&1 || missing="$missing $p"; done
+    [ -z "$missing" ] || sudo dnf install -y $missing ;;
+  *" arch "*)
+    sudo pacman -S --needed --noconfirm git cmake base-devel extra-cmake-modules kwin qt6-base kcmutils kconfigwidgets ki18n ;;
+  *) echo "install the build dependencies listed at github.com/matinlotfali/KDE-Rounded-Corners first" ;;
+esac
+S=$HOME/.local/src/KDE-Rounded-Corners
+[ -d "$S" ] || git clone -q https://github.com/matinlotfali/KDE-Rounded-Corners.git "$S"
+git -C "$S" pull -q || true
+rm -rf "$S/build"
+cmake -S "$S" -B "$S/build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build "$S/build" -j"$(nproc)" >/dev/null
+sudo cp "$S/build/bin/kwin/effects/plugins/kwin4_effect_shapecorners.so" "$D/plugins/"
+sudo cp "$S/build/bin/kwin/effects/configs/kwin_shapecorners_config.so" "$D/configs/"
+K="gdbus call --session -d org.kde.KWin"
+$K -o /KWin -m org.kde.KWin.reconfigure >/dev/null
+$K -o /Effects -m org.kde.kwin.Effects.unloadEffect kwin4_effect_shapecorners >/dev/null || true
+$K -o /Effects -m org.kde.kwin.Effects.loadEffect kwin4_effect_shapecorners >/dev/null
+echo "loaded: $($K -o /Effects -m org.kde.kwin.Effects.isEffectLoaded kwin4_effect_shapecorners)"
