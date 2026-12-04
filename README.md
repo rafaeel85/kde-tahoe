@@ -31,7 +31,7 @@ menu bar, Control Center, Spotlight, a Dock, an Alt+Tab switcher, a lock screen 
 | **Notifications / OSD** | Banners at the top right, file-copy progress, and a volume/brightness HUD |
 | **Windows** | Genie minimize, centred new windows, and a MacTahoe decoration with ▢ ✕ buttons on the right. App menus (Kvantum) use the same blurred glass as the menu-bar menus |
 | **Terminal / Files** | Konsole styled like Terminal.app (white glass in Light, dark glass in Dark), and Finder-style blue sidebar icons in Dolphin |
-| **Light & Dark** | One switch, like macOS Appearance: the **Görünüm** tile in Control Center or `tahoe-appearance light\|dark\|toggle`. Colours, Kvantum, icons, GTK/Flatpak, window decoration, Plasma style, Konsole and all Tahoe apps change together. Glass adapts to the wallpaper so text stays readable |
+| **Light & Dark** | One switch, like macOS Appearance: the **Görünüm** tile in Control Center or `tahoe-appearance light\|dark\|toggle`. Colours, Kvantum, icons, GTK/Flatpak, window decoration, Plasma style, Konsole and all Tahoe apps change together. Glass adapts to what is behind it (wallpaper, or the window under Spotlight, Control Center and the menus) so text stays readable |
 | **Safety net** | `tahoe-health-check` runs at login. After a Plasma update it turns broken pieces off and goes back to KDE's defaults (you never get a broken lock screen) |
 
 ## Install

@@ -41,8 +41,8 @@ Item {
         const A = light && la2 !== undefined ? la2 : a2
         return Qt.rgba(c.r + (t[0] - c.r) * dim, c.g + (t[1] - c.g) * dim, c.b + (t[2] - c.b) * dim, c.a + (A - c.a) * dim)
     }
-    readonly property color glassFill: tone("#4a3a3a42", 0.62, "#8cf4f4f6", 0.86)
-    readonly property color cardFill: tone("#3a3a3a42", 0.55, "#73f4f4f6", 0.80)
+    readonly property color glassFill: tone("#4a3a3a42", 0.82, "#8cf4f4f6", 0.86)
+    readonly property color cardFill: tone("#3a3a3a42", 0.76, "#73f4f4f6", 0.80)
     readonly property color rimTop: "#80ffffff"
     readonly property color rimBottom: "#26ffffff"
     readonly property color accent: "#0a84ff"

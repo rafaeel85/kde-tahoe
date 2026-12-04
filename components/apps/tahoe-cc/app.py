@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """macOS Tahoe style Control Center window (floating glass modules). D-Bus: local.TahoeCC /CC"""
-import sys, ctypes, subprocess, time
+import sys, os, ctypes, subprocess, time
 from pathlib import Path
 from PySide6.QtCore import QObject, Slot, Signal, ClassInfo, QUrl, QTimer, Qt, QProcess
 from PySide6.QtGui import QColor, QRegion, QPainterPath, QFont
@@ -67,6 +67,8 @@ class Bridge(QObject):
         _last = None
         # only one menu-bar popup at a time: close any open Tahoe menu right away
         bus.asyncCall(QDBusMessage.createMethodCall('local.TahoeMenus', '/Menus', 'local.TahoeMenus', 'dismiss'))
+        _g = (view.screen() or app.primaryScreen()).geometry()   # KWin places CC top-right under the bar
+        sampleBackground(_g.x() + _g.width() - view.width() + 14, _g.y() + 38, view.width() - 44, max(200, view.height() - 44))
         root.opened()
         view.show(); view.raise_(); view.requestActivate()
 
@@ -117,6 +119,7 @@ class GlassTone(QObject):
     lightChanged = Signal()
     def __init__(self):
         super().__init__(); self._d = 0.0; self._v = -1.0; self._light = False
+        self._wall = -1.0; self._local = -1.0   # wallpaper lightness / lightness right behind the glass
         b = QDBusConnection.sessionBus()
         b.connect('local.TahoeBar', '/Bar', 'local.TahoeBar', 'glassLightnessChanged', self, _GSLOT('onL(double)'))
         b.connect('local.TahoeBar', '/Bar', 'local.TahoeBar', 'appearanceChanged', self, _GSLOT('onA(QString)'))
@@ -126,7 +129,7 @@ class GlassTone(QObject):
         a = bar.call('glassLightness').arguments()
         if a: self.onL(a[0])
     def _recalc(self):
-        v = self._v
+        v = self._local if self._local >= 0 else self._wall
         if v < 0: d = 0.0
         elif self._light: d = 0.0 if v > 0.55 else min(1.0, (0.55 - v) / 0.35)
         else: d = 0.0 if v < 0.45 else min(1.0, (v - 0.45) / 0.35)
@@ -134,9 +137,11 @@ class GlassTone(QObject):
             self._d = d; self.dimChanged.emit()
     @Slot(float)
     def onL(self, v):
-        try: self._v = float(v)
+        try: self._wall = float(v)
         except (TypeError, ValueError): return
         self._recalc()
+    def setLocal(self, v):
+        self._local = v; self._recalc()
     @Slot(str)
     def onA(self, a):
         l = (str(a) == 'light')
@@ -148,6 +153,19 @@ class GlassTone(QObject):
     dim = _GProp(float, _dim, notify=dimChanged)
     light = _GProp(bool, _lt, notify=lightChanged)
 glassTone = GlassTone()
+
+# Real background behind the glass (2026-12-04): ~/.local/libexec/tahoe-bgsample (KWin ScreenShot2,
+# authorised by ~/.local/share/applications/local.tahoe.bgsample.desktop), sampled just before showing.
+_BGSAMPLE = os.path.expanduser('~/.local/libexec/tahoe-bgsample')
+def sampleBackground(x, y, w, h):
+    try:
+        g = (view.screen() or app.primaryScreen()).geometry()
+        x = max(g.x(), min(x, g.x() + g.width() - w)); y = max(g.y(), y)
+        h = min(h, g.y() + g.height() - y)
+        out = subprocess.run([_BGSAMPLE, str(x), str(y), str(w), str(h)], capture_output=True, text=True, timeout=0.5)
+        glassTone.setLocal(float(out.stdout.strip()) if out.returncode == 0 else -1.0)
+    except Exception:
+        glassTone.setLocal(-1.0)
 view.rootContext().setContextProperty('glassTone', glassTone)
 view.rootContext().setContextProperty('bridge', bridge)
 view.setSource(QUrl.fromLocalFile(str(HERE / 'main.qml')))

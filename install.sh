@@ -81,7 +81,7 @@ FEDORA_PKGS="git rsync kvantum python3-pyside6 python3-dbus python3-gobject pyth
       kf6-ki18n-devel kf6-kservice-devel kf6-kwindowsystem-devel kf6-kconfig-devel kf6-kconfigwidgets-devel
       kf6-knotifications-devel kf6-kio-devel kf6-kcoreaddons-devel kf6-kitemmodels-devel kf6-kglobalaccel-devel
       kf6-kxmlgui-devel libplasma-devel plasma-activities-devel plasma-activities-stats-devel
-      plasma-workspace-devel libksysguard-devel kwin-devel libepoxy-devel libdrm-devel"
+      plasma-workspace-devel libksysguard-devel kwin-devel libepoxy-devel libdrm-devel glib2-devel"
 # Arch: KDE libraries ship their headers/CMake files in the main package (no -devel split)
 ARCH_PKGS="git rsync xz kvantum pyside6 python-dbus python-gobject python-pillow inter-font ttf-hack
       kdeplasma-addons milou plasma-nm plasma-pa powerdevil plasma5support bluez-qt qt6-5compat qt6-tools
@@ -191,6 +191,11 @@ rm -rf "$LS/sounds/Tahoe-Glass"; cp -r "$C/sounds/Tahoe-Glass" "$LS/sounds/"
 install -m755 "$C"/bin/* "$BIN/"; subst "$BIN"
 cp "$C"/systemd/*.service "$C"/systemd/*.path "$UNITS/"; cp -r "$C/systemd/plasma-krunner.service.d" "$UNITS/"; subst "$UNITS"
 cp "$C"/applications/*.desktop "$LS/applications/"; subst "$LS/applications"
+# Glass adapts to the window behind Spotlight / Control Center / menus: tiny KWin ScreenShot2 sampler,
+# authorised by local.tahoe.bgsample.desktop (X-KDE-DBUS-Restricted-Interfaces)
+mkdir -p "$HOME/.local/libexec"
+gcc -O2 -o "$HOME/.local/libexec/tahoe-bgsample" "$C/bgsample/bgsample.c" $(pkg-config --cflags --libs gio-unix-2.0) -lm \
+  || echo "tahoe-bgsample build failed: glass will follow the wallpaper only"
 cp "$C"/icons/places/*.svg "$LS/icons/hicolor/scalable/places/"
 cp "$C"/konsole/* "$LS/konsole/"; cp "$C"/kxmlgui5/*.rc "$LS/kxmlgui5/konsole/"
 cp "$C/fontconfig/99-tahoe-rendering.conf" "$HOME/.config/fontconfig/conf.d/"

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Tahoe Background Sampler
+Exec=@HOME@/.local/libexec/tahoe-bgsample
+NoDisplay=true
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2

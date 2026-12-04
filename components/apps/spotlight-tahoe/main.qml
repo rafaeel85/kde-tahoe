@@ -36,8 +36,8 @@ Item {
         const A = light && la2 !== undefined ? la2 : a2
         return Qt.rgba(c.r + (t[0] - c.r) * dim, c.g + (t[1] - c.g) * dim, c.b + (t[2] - c.b) * dim, c.a + (A - c.a) * dim)
     }
-    readonly property color glassFill: tone("#4a3a3a42", 0.62, "#8cf4f4f6", 0.86)      // clear liquid glass (bar)
-    readonly property color panelFill: tone("#60323238", 0.70, "#a6f4f4f6", 0.90)      // a touch denser for legible results
+    readonly property color glassFill: tone("#4a3a3a42", 0.82, "#8cf4f4f6", 0.86)      // clear liquid glass (bar)
+    readonly property color panelFill: tone("#60323238", 0.86, "#a6f4f4f6", 0.90)      // a touch denser for legible results
     readonly property color glassEdge: root.fg(0.302)
     readonly property color textMain: light ? "#1d1d1f" : "#f5f5f7"
     readonly property color textDim: light ? "#6e6e73" : "#98989f"
@@ -463,7 +463,7 @@ Item {
                 selectionColor: "#5a0b5fd6"
                 selectedTextColor: root.textMain
                 placeholderText: root.placeholders[root.mode]
-                placeholderTextColor: root.light ? Qt.rgba(0, 0, 0, 0.45) : (root.dim > 0 ? Qt.rgba(1, 1, 1, 0.55) : "#8a8a91")
+                placeholderTextColor: root.light ? Qt.rgba(0, 0, 0, 0.45) : (root.dim > 0 ? Qt.rgba(1, 1, 1, 0.6) : "#8a8a91")
                 font.family: root.fontName
                 font.pixelSize: 22
                 font.weight: Font.Normal
