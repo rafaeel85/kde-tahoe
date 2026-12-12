@@ -169,8 +169,8 @@ PlasmoidItem {
             property var fallbackWindowIdx: null
 
             readonly property int effectiveTimeout: {
-                if (isJob) return (!settings.permanentJobPopups && jobState !== NotificationManager.Notifications.JobStateStopped) ? settings.popupTimeout : 0;
-                if (timeout === -1) return critical ? 0 : settings.popupTimeout + (urls && urls.length > 0 ? 5000 : 0);
+                if (isJob) return (jobState === NotificationManager.Notifications.JobStateStopped && !settings.permanentJobPopups) ? settings.popupTimeout : 0;
+                if (timeout === -1) return (critical ? settings.popupTimeout * 3 : settings.popupTimeout) + (urls && urls.length > 0 ? 5000 : 0);
                 return timeout;
             }
 
