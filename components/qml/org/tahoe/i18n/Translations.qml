@@ -76,6 +76,7 @@ QtObject {
         apple_system_settings:    { tr: "Sistem Ayarları…",              en: "System Settings…" },
         apple_force_quit:         { tr: "Zorla Çık…",                    en: "Force Quit…" },
         apple_restart:            { tr: "Yeniden Başlat…",               en: "Restart…" },
+        action_shutdown:          { tr: "Kapat…",                        en: "Shut Down…" },
         apple_lock_screen:        { tr: "Ekranı Kilitle",                en: "Lock Screen" },
         apple_sleep:              { tr: "Uyut",                          en: "Sleep" },
         apple_logout_user:        { tr: "Oturumu Kapat: %1…",            en: "Log Out %1…" },
