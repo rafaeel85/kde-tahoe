@@ -3,6 +3,7 @@ import QtQuick.Controls as C
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.plasma.plasma5support as P5
 import org.kde.plasma.workspace.keyboardlayout as KB
+import org.tahoe.i18n
 
 // macOS Tahoe menu-bar menus: apple | wifi | battery | clock | weather | input
 Item {
@@ -195,7 +196,7 @@ Item {
     readonly property string wxTemp: wd["Temperature"] !== undefined ? Math.round(wd["Temperature"]) + "°" : "–"
     readonly property string wxPlace: {
         const p = String(wd["Place"] || "")
-        return p.split(",")[0]
+        return (p.split(",")[0] === "Baku" && Translations.lang !== "en") ? "Bakı" : p.split(",")[0]
     }
     function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1) }
     readonly property string wxText: cap(wd["Current Conditions"] || (today ? today.text : ""))
@@ -347,25 +348,29 @@ Item {
     // ===================================================================== Finder (desktop) menus
     // menu name "f-<Title>" (sent by the local.tahoe.appname plasmoid when the desktop is focused)
     readonly property string qd: "@QTBINS@/qdbus "
+    // Keyed by the stable menu keys from local.tahoe.appname's menuOrder (not localized); "Finder" itself
+    // stays literal (macOS app name, not a generic menu label). ~/Masaüstü and ~/İndirilenler are the
+    // user's real (Turkish-locale) XDG desktop/downloads folder names — those paths are NOT translated,
+    // only the `label` shown in the menu is.
     readonly property var finderMenus: ({
-        "Finder": [{label: "Finder Hakkında", command: "kinfocenter"}, {sep: true},
-                   {label: "Çöp Kutusunu Aç…", command: "dolphin trash:/"}],
-        "Dosya": [{label: "Yeni Finder Penceresi", command: "dolphin --new-window ~"},
-                  {label: "Belgeler", command: "dolphin --new-window ~/Documents"},
-                  {sep: true}, {label: "Terminal", command: "konsole"}],
-        "Düzen": [{label: "Pano Geçmişi", command: qd + "org.kde.klipper /klipper org.kde.klipper.klipper.showKlipperPopupMenu"},
+        "Finder": [{label: Translations.tr("finder_about"), command: "kinfocenter"}, {sep: true},
+                   {label: Translations.tr("finder_empty_trash"), command: "dolphin trash:/"}],
+        "file": [{label: Translations.tr("file_new_finder_window"), command: "dolphin --new-window ~"},
+                  {label: Translations.tr("file_documents"), command: "dolphin --new-window ~/Documents"},
+                  {sep: true}, {label: Translations.tr("file_terminal"), command: "konsole"}],
+        "edit": [{label: Translations.tr("edit_clipboard_history"), command: qd + "org.kde.klipper /klipper org.kde.klipper.klipper.showKlipperPopupMenu"},
                   {sep: true},
-                  {label: "Emoji ve Semboller", command: "plasma-emojier"},
-                  {label: "Masaüstünü Düzenle", command: qd + "org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode true"}],
-        "Görüntü": [{label: "Masaüstünü Göster", command: qd + "org.kde.KWin /KWin org.kde.KWin.showDesktop true"},
-                    {label: "Pencereleri Göster", command: qd + "org.kde.KWin /KWin org.kde.KWin.showDesktop false"}],
-        "Git": [{label: "Ev", command: "dolphin --new-window ~"},
-                {label: "Masaüstü", command: "dolphin --new-window ~/Masaüstü"},
-                {label: "İndirilenler", command: "dolphin --new-window ~/İndirilenler"},
-                {sep: true}, {label: "Çöp Kutusu", command: "dolphin --new-window trash:/"}],
-        "Pencere": [{label: "Tüm Pencereler", command: qd + "org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Overview"}],
-        "Yardım": [{label: "Sistem Ayarları", command: "systemsettings"},
-                   {label: "KDE Yardım Merkezi", command: "khelpcenter"}]
+                  {label: Translations.tr("edit_emoji_symbols"), command: "plasma-emojier"},
+                  {label: Translations.tr("edit_desktop"), command: qd + "org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode true"}],
+        "view": [{label: Translations.tr("view_show_desktop"), command: qd + "org.kde.KWin /KWin org.kde.KWin.showDesktop true"},
+                    {label: Translations.tr("view_show_windows"), command: qd + "org.kde.KWin /KWin org.kde.KWin.showDesktop false"}],
+        "git": [{label: Translations.tr("git_home"), command: "dolphin --new-window ~"},
+                {label: Translations.tr("file_desktop_folder"), command: "dolphin --new-window ~/Masaüstü"},
+                {label: Translations.tr("file_downloads_folder"), command: "dolphin --new-window ~/İndirilenler"},
+                {sep: true}, {label: Translations.tr("file_trash"), command: "dolphin --new-window trash:/"}],
+        "window": [{label: Translations.tr("window_all_windows"), command: qd + "org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Overview"}],
+        "help": [{label: Translations.tr("help_system_settings"), command: "systemsettings"},
+                   {label: Translations.tr("help_kde_help_center"), command: "khelpcenter"}]
     })
     Component {
         id: finderMenu
@@ -406,28 +411,28 @@ Item {
                 id: acol
                 x: 6; y: 6; width: parent.width - 12
                 Row2 { onClicked: root.launch("kinfocenter")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Bu Mac Hakkında" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_about_this_mac") } }
                 Sep {}
                 Row2 { onClicked: root.launch("systemsettings")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Sistem Ayarları…" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_system_settings") } }
                 Row2 { onClicked: root.launch("plasma-discover")
                     Label { anchors.verticalCenter: parent.verticalCenter; text: "App Store…" } }
                 Sep {}
                 Row2 { onClicked: root.launch("busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s 'Kill Window'")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Zorla Çık…" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_force_quit") } }
                 Sep {}
                 Row2 { onClicked: root.launch("systemctl suspend")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Uyut" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_sleep") } }
                 Row2 { onClicked: root.launch("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Yeniden Başlat…" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_restart") } }
                 Row2 { onClicked: root.launch("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Kapat…" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("action_shutdown") } }
                 Sep {}
                 Row2 { onClicked: root.launch("loginctl lock-session")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Ekranı Kilitle" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_lock_screen") }
                     Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "⌘L"; color: root.textDim; font.family: root.fontName; font.pixelSize: 12 } }
                 Row2 { onClicked: root.launch("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptLogout")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Oturumu Kapat: " + root.userName + "…" } }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("apple_logout_user", [root.userName]) } }
             }
         }
     }
@@ -455,7 +460,7 @@ Item {
                 }
                 Sep { visible: root.wifiOn }
 
-                Section { visible: root.wifiOn && knownRep.shown > 0; text: "Bilinen Ağlar" }
+                Section { visible: root.wifiOn && knownRep.shown > 0; text: Translations.tr("wifi_known_networks") }
                 Repeater {
                     id: knownRep
                     property int shown: 0
@@ -467,7 +472,7 @@ Item {
                 Row2 {
                     visible: root.wifiOn
                     onClicked: { root.othersOpen = !root.othersOpen; Qt.callLater(root.pushShapes) }
-                    Section { anchors.verticalCenter: parent.verticalCenter; leftPadding: 0; topPadding: 0; bottomPadding: 0; text: "Diğer Ağlar" }
+                    Section { anchors.verticalCenter: parent.verticalCenter; leftPadding: 0; topPadding: 0; bottomPadding: 0; text: Translations.tr("wifi_other_networks") }
                     Glyph {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: 10; height: 10; name: "chevron"; tint: root.fg(0.784)
@@ -495,7 +500,7 @@ Item {
                 Sep {}
                 Row2 {
                     onClicked: root.launch("kcmshell6 kcm_networkmanagement")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Wi-Fi Ayarları…" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("wifi_settings") }
                 }
             }
             function countShown(rep) {
@@ -567,7 +572,7 @@ Item {
                 }
                 Rectangle {
                     width: 64; height: 28; radius: 14; color: root.accent
-                    Text { anchors.centerIn: parent; text: "Katıl"; color: "white"; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    Text { anchors.centerIn: parent; text: Translations.tr("network_join"); color: "white"; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
                     MouseArea {
                         id: joinMa; anchors.fill: parent
                         onClicked: {
@@ -590,7 +595,7 @@ Item {
                 x: 6; y: 6; width: parent.width - 12
                 Item {
                     width: parent.width; height: 34
-                    Header { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Pil" }
+                    Header { x: 10; anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("battery") }
                     Text {
                         anchors.right: parent.right; anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
@@ -603,7 +608,7 @@ Item {
                     Label {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         color: root.textDim
-                        text: "Güç Kaynağı: " + (root.onAC ? "Güç Adaptörü" : "Pil")
+                        text: Translations.tr("power_source_label", [root.onAC ? Translations.tr("power_adapter") : Translations.tr("battery")])
                     }
                 }
                 Item {
@@ -614,19 +619,19 @@ Item {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         color: root.textDim
                         text: {
-                            if (root.battState === "FullyCharged") return "Tamamen şarj oldu"
+                            if (root.battState === "FullyCharged") return Translations.tr("battery_full")
                             if (root.onAC && root.battState === "NoCharge")
                                 return root.batt["Charge Stop Threshold"] > 0 && root.battPercent >= root.batt["Charge Stop Threshold"] - 2
-                                    ? "Şarj beklemede (sınır %" + root.batt["Charge Stop Threshold"] + ")" : "Şarj beklemede"
-                            if (root.remainingMs <= 0) return root.battState === "Charging" ? "Şarj oluyor" : ""
+                                    ? Translations.tr("battery_waiting_limit", [root.batt["Charge Stop Threshold"]]) : Translations.tr("battery_waiting")
+                            if (root.remainingMs <= 0) return root.battState === "Charging" ? Translations.tr("battery_charging") : ""
                             const min = Math.round(root.remainingMs / 60000)
-                            const t = Math.floor(min / 60) + " sa " + (min % 60) + " dk"
-                            return root.battState === "Charging" ? "Dolmasına " + t : "Kalan süre: " + t
+                            const t = Translations.tr("battery_hour_min", [Math.floor(min / 60), min % 60])
+                            return root.battState === "Charging" ? Translations.tr("battery_time_to_full", [t]) : Translations.tr("battery_time_remaining", [t])
                         }
                     }
                 }
                 Sep {}
-                Section { text: "Enerji Modu" }
+                Section { text: Translations.tr("energy_mode_section") }
                 // segmented control (Tahoe "Energy Mode")
                 Rectangle {
                     x: 8; width: parent.width - 16; height: 30; radius: 15
@@ -635,7 +640,7 @@ Item {
                     Row {
                         anchors.fill: parent; anchors.margins: 2
                         Repeater {
-                            model: [["power-saver", "Düşük Güç"], ["balanced", "Otomatik"], ["performance", "Yüksek Güç"]]
+                            model: [["power-saver", Translations.tr("energy_low_power")], ["balanced", Translations.tr("energy_automatic")], ["performance", Translations.tr("energy_high_power")]]
                             delegate: Rectangle {
                                 width: (parent.width) / 3; height: parent.height; radius: height / 2
                                 color: root.profile === modelData[0] ? "#ffffff" : (sma.containsMouse ? root.fg(0.122) : "transparent")
@@ -655,7 +660,7 @@ Item {
                 Sep {}
                 Row2 {
                     onClicked: root.launch("kcmshell6 kcm_powerdevilprofilesconfig")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Pil Ayarları…" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("battery_settings") }
                 }
             }
         }
@@ -695,13 +700,13 @@ Item {
                 Sep {}
                 Row2 {
                     onClicked: root.launch("plasma-emojier")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Emoji ve Semboller" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("edit_emoji_symbols") }
                     Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "⌘."; color: root.textDim; font.family: root.fontName; font.pixelSize: 12 }
                 }
                 Sep {}
                 Row2 {
                     onClicked: root.launch("kcmshell6 kcm_keyboard")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Klavye Ayarlarını Aç…" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("keyboard_settings") }
                 }
             }
         }
@@ -721,7 +726,7 @@ Item {
                 Rectangle { visible: index > 0; width: parent.width; height: 1; color: root.fg(0.122) }
                 Text {
                     x: 0; width: 52; anchors.verticalCenter: parent.verticalCenter
-                    text: index === 0 ? "Bugün" : modelData.day
+                    text: index === 0 ? Translations.tr("weather_today") : modelData.day
                     color: root.textMain; font.family: root.fontName; font.pixelSize: 13; font.weight: Font.DemiBold
                 }
                 Image {
@@ -810,9 +815,9 @@ Item {
                 Row {
                     width: parent.width; spacing: 8
                     Repeater {
-                        model: [["wind", "Rüzgar", root.windKmh],
-                                ["humidity", "Nem", root.wd["Humidity"] !== undefined ? "%" + Math.round(root.wd["Humidity"]) : "–"],
-                                ["drop", "Yağış", root.today && root.today.rain !== "N/A" ? "%" + root.today.rain : "–"]]
+                        model: [["wind", Translations.tr("weather_wind"), root.windKmh],
+                                ["humidity", Translations.tr("weather_humidity"), root.wd["Humidity"] !== undefined ? "%" + Math.round(root.wd["Humidity"]) : "–"],
+                                ["drop", Translations.tr("weather_rain"), root.today && root.today.rain !== "N/A" ? "%" + root.today.rain : "–"]]
                         delegate: Rectangle {
                             width: (parent.width - 16) / 3; height: 52; radius: 12
                             color: root.fg(0.122)
@@ -827,7 +832,7 @@ Item {
                 }
                 Item { width: 1; height: 8 }
                 Text {
-                    text: "7 GÜNLÜK TAHMİN"
+                    text: Translations.tr("weather_7day_forecast")
                     color: root.textDim; font.family: root.fontName; font.pixelSize: 11; font.weight: Font.DemiBold
                 }
                 Rectangle { width: parent.width; height: 1; color: root.fg(0.149) }
@@ -836,7 +841,7 @@ Item {
                 Row2 {
                     x: -10; width: parent.width + 20; height: 26
                     onClicked: root.launch("xdg-open '" + String(root.wd["Credit Url"] || "https://www.bbc.com/weather") + "'")
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Hava Durumu'nu Aç…" }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: Translations.tr("weather_open_app") }
                     Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "BBC Weather"; color: root.textDim; font.family: root.fontName; font.pixelSize: 11 }
                 }
             }
@@ -956,7 +961,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 150; height: 30; radius: 15
                 color: eda.containsMouse ? "#5a5a5a62" : root.cardFill
-                Text { anchors.centerIn: parent; text: "Tarih ve Saat…"; color: root.textMain; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { anchors.centerIn: parent; text: Translations.tr("date_time_settings"); color: root.textMain; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
                 MouseArea { id: eda; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch("kcmshell6 kcm_clock") }
             }
         }

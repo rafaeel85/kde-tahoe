@@ -61,7 +61,7 @@ def weather_source():
             return f'{prov.group(1)}|weather|{info.group(1)}'
     except OSError:
         pass
-    return 'bbcukmet|weather|London, Greater London, GB|2643743'
+    return 'bbcukmet|weather|Baku, Azerbaijan, AZ|587084'
 
 
 @ClassInfo({'D-Bus Interface': 'local.TahoeMenus'})
@@ -146,6 +146,7 @@ view.setColor(QColor('transparent'))
 view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 view.setTitle('tahoe-menu@0')
 view.engine().addImportPath('@QTQML@')
+view.engine().addImportPath(str(Path.home() / '.local/lib/qt6/qml'))
 # --- adaptive glass (2026-11-26): QML darkens the glass on light wallpapers so white text stays
 # readable (macOS dark-mode style). glassTone.dim: 0 = dark wallpaper (unchanged) .. 1 = white wallpaper.
 # Wallpaper lightness comes from tahoe-bartint (local.TahoeBar glassLightness / glassLightnessChanged).

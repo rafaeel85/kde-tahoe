@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
+import org.tahoe.i18n
 
 // macOS Tahoe HUD: a Control-Center-like glass module in the top-right corner
 Item {
@@ -77,11 +78,11 @@ Item {
         extra = extraText || "";
         maxValue = Math.max(100, maximum) / 100;
         const ic = icon || "";
-        if (ic.indexOf("microphone") >= 0) { title = "Mikrofon"; glyph = "mic"; }
-        else if (ic.indexOf("keyboard") >= 0) { title = "Klavye Aydınlatması"; glyph = "kbd"; }
-        else if (ic.indexOf("brightness") >= 0 || ic.indexOf("display") >= 0) { title = "Ekran"; glyph = "sun"; }
+        if (ic.indexOf("microphone") >= 0) { title = Translations.tr("osd_microphone"); glyph = "mic"; }
+        else if (ic.indexOf("keyboard") >= 0) { title = Translations.tr("keyboard_backlight"); glyph = "kbd"; }
+        else if (ic.indexOf("brightness") >= 0 || ic.indexOf("display") >= 0) { title = Translations.tr("osd_display"); glyph = "sun"; }
         else if (ic.indexOf("audio") >= 0 || ic.indexOf("volume") >= 0) {
-            title = "Ses";
+            title = Translations.tr("osd_volume");
             glyph = (percent <= 0 || ic.indexOf("muted") >= 0) ? "spkOff" : percent < 34 ? "spkLow" : percent < 67 ? "spkMid" : "spkHigh";
         } else { title = ""; glyph = ""; }
         setLevel(title || ic, Math.max(0, percent) / 100);
@@ -93,8 +94,8 @@ Item {
         title = t;
         extra = "";
         const ic = icon || "";
-        if (ic.indexOf("audio-volume-muted") >= 0) { mode = "progress"; title = "Ses"; glyph = "spkOff"; maxValue = 1; extra = t; setLevel("Ses", 0); }
-        else if (ic.indexOf("microphone-sensitivity-muted") >= 0) { mode = "progress"; title = "Mikrofon"; glyph = "mic"; maxValue = 1; extra = t; setLevel("Mikrofon", 0); }
+        if (ic.indexOf("audio-volume-muted") >= 0) { mode = "progress"; title = Translations.tr("osd_volume"); glyph = "spkOff"; maxValue = 1; extra = t; setLevel(title, 0); }
+        else if (ic.indexOf("microphone-sensitivity-muted") >= 0) { mode = "progress"; title = Translations.tr("osd_microphone"); glyph = "mic"; maxValue = 1; extra = t; setLevel(title, 0); }
         show();
     }
 

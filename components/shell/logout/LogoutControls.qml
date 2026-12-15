@@ -11,6 +11,7 @@ import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
 
 import org.kde.plasma.private.sessions
+import org.tahoe.i18n
 
 import "timer.js" as AutoTriggerTimer
 
@@ -48,21 +49,21 @@ Item {
 
     readonly property string titleText: {
         switch (sdtype) {
-        case ShutdownType.ShutdownTypeReboot: return "Bilgisayarınızı şimdi yeniden başlatmak istediğinizden emin misiniz?";
-        case ShutdownType.ShutdownTypeHalt:   return "Bilgisayarınızı şimdi kapatmak istediğinizden emin misiniz?";
-        case ShutdownType.ShutdownTypeNone:   return "Tüm uygulamalardan çıkıp oturumu kapatmak istediğinizden emin misiniz?";
-        default:                              return "Ne yapmak istiyorsunuz?";
+        case ShutdownType.ShutdownTypeReboot: return Translations.tr("logout_confirm_reboot");
+        case ShutdownType.ShutdownTypeHalt:   return Translations.tr("logout_confirm_halt");
+        case ShutdownType.ShutdownTypeNone:   return Translations.tr("logout_confirm_logout");
+        default:                              return Translations.tr("logout_title_default");
         }
     }
     readonly property string messageText: {
         // Text stays (only fades) when the countdown is cancelled, so the
         // card never changes height under the pointer.
         if (showAllOptions)
-            return "Bilgisayarı uyutabilir, yeniden başlatabilir, kapatabilir ya da oturumu kapatabilirsiniz.";
+            return Translations.tr("logout_hint");
         switch (sdtype) {
-        case ShutdownType.ShutdownTypeReboot: return "Hiçbir şey yapmazsanız, bilgisayar " + secsText + " saniye içinde otomatik olarak yeniden başlayacak.";
-        case ShutdownType.ShutdownTypeHalt:   return "Hiçbir şey yapmazsanız, bilgisayar " + secsText + " saniye içinde otomatik olarak kapanacak.";
-        default:                              return "Hiçbir şey yapmazsanız, " + secsText + " saniye içinde otomatik olarak oturumunuz kapatılacak.";
+        case ShutdownType.ShutdownTypeReboot: return Translations.tr("logout_auto_reboot", [secsText]);
+        case ShutdownType.ShutdownTypeHalt:   return Translations.tr("logout_auto_halt", [secsText]);
+        default:                              return Translations.tr("logout_auto_logout", [secsText]);
         }
     }
 

@@ -8,6 +8,7 @@ import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.plasma.workspace.dbus as DBus
 import org.kde.plasma.workspace.keyboardlayout as KB
 import org.kde.kirigami as Kirigami
+import org.tahoe.i18n
 
 // One macOS Tahoe menu-bar extra. kind = apple | wifi | battery | clock | weather | input.
 // Clicking toggles the matching menu of the Tahoe menus window (~/.local/share/tahoe-menus).
@@ -16,8 +17,8 @@ PlasmoidItem {
     readonly property string kind: Plasmoid.configuration.kind
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
-    toolTipMainText: ({ apple: "", wifi: "Wi-Fi", battery: "Pil", clock: Qt.formatDate(now, Qt.locale().dateFormat(Locale.LongFormat)), weather: wxPlace, input: kbName })[kind] || ""
-    toolTipSubText: ({ wifi: ci.connectionTooltipIcon !== "" ? wifiSsid : "", battery: battPercent + "%" + (onAC ? " · Güç adaptörü" : ""), weather: wxTemp })[kind] || ""
+    toolTipMainText: ({ apple: "", wifi: "Wi-Fi", battery: Translations.tr("battery"), clock: Qt.formatDate(now, Qt.locale().dateFormat(Locale.LongFormat)), weather: wxPlace, input: kbName })[kind] || ""
+    toolTipSubText: ({ wifi: ci.connectionTooltipIcon !== "" ? wifiSsid : "", battery: battPercent + "%" + (onAC ? " · " + Translations.tr("power_adapter_tooltip") : ""), weather: wxTemp })[kind] || ""
 
     // menu-bar foreground follows the bar tint (set panel-wide by local.tahoe.appname)
     readonly property bool darkText: Kirigami.Theme.textColor.hslLightness < 0.5

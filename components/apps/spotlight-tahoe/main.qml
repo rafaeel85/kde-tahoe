@@ -3,6 +3,7 @@ import QtQuick.Controls as C
 import QtQuick.Effects
 import org.kde.milou as Milou
 import org.kde.kirigami as Kirigami
+import org.tahoe.i18n
 
 // macOS Tahoe style Spotlight — pill search bar + mode buttons + glass result panel
 Item {
@@ -47,8 +48,8 @@ Item {
     // ---------- state
     property int mode: 0   // 0 all, 1 apps, 2 files, 3 actions, 4 clipboard
     readonly property var modeIcons: ["search", "apps", "files", "actions", "clipboard"]
-    readonly property var modeNames: ["", "Uygulamalar", "Dosyalar", "Eylemler", "Pano"]
-    readonly property var placeholders: ["Spotlight'ta Ara", "Uygulamalarda Ara", "Dosyalarda Ara", "Eylemlerde Ara", "Pano Geçmişinde Ara"]
+    readonly property var modeNames: ["", Translations.tr("spotlight_mode_apps"), Translations.tr("spotlight_mode_files"), Translations.tr("spotlight_mode_actions"), Translations.tr("spotlight_mode_clipboard")]
+    readonly property var placeholders: [Translations.tr("spotlight_search_default"), Translations.tr("spotlight_search_apps"), Translations.tr("spotlight_search_files"), Translations.tr("spotlight_search_actions"), Translations.tr("spotlight_search_clipboard")]
     property var localSrc: []
     property var appsCache: null
     property var appCats: []
@@ -167,7 +168,7 @@ Item {
     }
     function headerFor(i) {
         if (listSource === milouAll) {
-            if (i === 0) return "En İyi Sonuç"
+            if (i === 0) return Translations.tr("spotlight_best_match")
             if (i === 1 || catAt(i) !== catAt(i - 1)) return catAt(i)
             return ""
         }
@@ -366,7 +367,7 @@ Item {
                         border.width: 1; border.color: on ? root.fg(0.349) : root.fg(0.122)
                         Text {
                             id: ct; anchors.centerIn: parent
-                            text: chip.modelData
+                            text: Translations.tr(chip.modelData)
                             color: chip.on ? root.textMain : (root.light ? "#3a3a3c" : "#c8c8ce")
                             font.family: root.fontName; font.pixelSize: 12; font.weight: Font.Medium
                         }
@@ -420,7 +421,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         visible: grid.count === 0
-                        text: "Sonuç Bulunamadı"
+                        text: Translations.tr("spotlight_no_results")
                         color: root.textDim
                         font.family: root.fontName; font.pixelSize: 15
                     }
@@ -702,7 +703,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     visible: list.count === 0 && !root.busy && !shrinkTimer.running
-                    text: (root.mode === 4 ? "Pano geçmişi boş" : "Sonuç Bulunamadı")
+                    text: (root.mode === 4 ? Translations.tr("spotlight_clipboard_empty") : Translations.tr("spotlight_no_results"))
                     color: root.textDim
                     font.family: root.fontName; font.pixelSize: 15
                 }

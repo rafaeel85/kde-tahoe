@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
+import org.tahoe.i18n
 
 Item {
     id: card
@@ -30,17 +31,17 @@ Item {
         return (i === 0 ? b : b.toFixed(b < 10 ? 1 : 0)).toString().replace(".", ",") + " " + u[i];
     }
     function fmtLeft(sec) {
-        if (sec < 60) return Math.max(1, Math.round(sec)) + " sn kaldı";
-        if (sec < 3600) return "~" + Math.round(sec / 60) + " dk kaldı";
-        return "~" + Math.floor(sec / 3600) + " sa " + Math.round((sec % 3600) / 60) + " dk kaldı";
+        if (sec < 60) return Translations.tr("time_sec_left", [Math.max(1, Math.round(sec))]);
+        if (sec < 3600) return Translations.tr("time_min_left", [Math.round(sec / 60)]);
+        return Translations.tr("time_hour_min_left", [Math.floor(sec / 3600), Math.round((sec % 3600) / 60)]);
     }
     readonly property string jobText: {
         const d = card.jobDetails;
         if (!card.isJob || !d) return "";
         const parts = [];
         if (d.totalBytes > 0) parts.push(fmtBytes(d.processedBytes) + " / " + fmtBytes(d.totalBytes));
-        else if (d.totalFiles > 1) parts.push(d.processedFiles + " / " + d.totalFiles + " dosya");
-        if (card.jobState === NotificationManager.Notifications.JobStateSuspended) parts.push("Duraklatıldı");
+        else if (d.totalFiles > 1) parts.push(Translations.tr("job_file_count", [d.processedFiles, d.totalFiles]));
+        if (card.jobState === NotificationManager.Notifications.JobStateSuspended) parts.push(Translations.tr("job_suspended"));
         else if (d.speed > 0) {
             parts.push(fmtBytes(d.speed) + "/s");
             if (d.totalBytes > d.processedBytes) parts.push(fmtLeft((d.totalBytes - d.processedBytes) / d.speed));
@@ -72,8 +73,8 @@ Item {
         const t = card.time;
         if (!t || isNaN(t.getTime())) return "";
         const m = Math.floor((Date.now() - t.getTime()) / 60000);
-        if (m < 1) return "şimdi";
-        if (m < 60) return m + " dk önce";
+        if (m < 1) return Translations.tr("ago_now");
+        if (m < 60) return Translations.tr("ago_min", [m]);
         return Qt.formatTime(t, "HH:mm");
     }
 

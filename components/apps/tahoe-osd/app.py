@@ -69,6 +69,8 @@ class Listener(QObject):
 
 bridge = Bridge()
 view = QQuickView()
+view.engine().addImportPath('@QTQML@')
+view.engine().addImportPath(str(Path.home() / '.local/lib/qt6/qml'))
 view.setColor(QColor('transparent'))
 view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
               | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput)

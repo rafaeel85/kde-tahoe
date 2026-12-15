@@ -8,6 +8,7 @@ import org.kde.plasma.plasma5support as Support
 import org.kde.taskmanager as TaskManager
 import org.kde.plasma.workspace.dbus as DBus
 import org.kde.kirigami as Kirigami
+import org.tahoe.i18n
 
 PlasmoidItem {
     id: root
@@ -18,8 +19,10 @@ PlasmoidItem {
     property string appName: ""
     readonly property bool onDesktop: appName === ""
 
-    // Desktop ("Finder") menus are drawn by the Tahoe menus window (~/.local/share/tahoe-menus, kind "f-<Title>")
-    readonly property var menuOrder: ["Dosya", "Düzen", "Görüntü", "Git", "Pencere", "Yardım"]
+    // Desktop ("Finder") menus are drawn by the Tahoe menus window (~/.local/share/tahoe-menus, kind "f-<key>").
+    // These are stable lookup keys (also sent over D-Bus as the menu kind) — translate via Translations.tr("menu_" + key)
+    // for display; do not localize the keys themselves, tahoe-menus/main.qml's finderMenus dictionary is keyed by them.
+    readonly property var menuOrder: ["file", "edit", "view", "git", "window", "help"]
 
     TaskManager.TasksModel {
         id: tasksModel
@@ -147,7 +150,7 @@ PlasmoidItem {
             model: root.onDesktop ? root.menuOrder : []
             PC.ToolButton {
                 required property string modelData
-                text: modelData
+                text: Translations.tr("menu_" + modelData)
                 font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Medium
                 topPadding: 0; bottomPadding: 4
                 focusPolicy: Qt.NoFocus

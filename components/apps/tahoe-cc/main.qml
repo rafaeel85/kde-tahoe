@@ -7,6 +7,7 @@ import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.private.volume as Vol
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.plasma.private.brightnesscontrolplugin as Bright
+import org.tahoe.i18n
 
 // macOS Tahoe Control Center: floating Liquid-Glass modules on a 4-column grid
 Item {
@@ -386,7 +387,7 @@ Item {
                     x: 62; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - 10
                     Title { text: "Wi-Fi"; width: parent.width }
-                    Sub { text: root.wifiOn ? (root.wifiName || "Bağlı değil") : "Kapalı"; width: parent.width }
+                    Sub { text: root.wifiOn ? (root.wifiName || Translations.tr("wifi_not_connected")) : Translations.tr("wifi_off"); width: parent.width }
                 }
             }
 
@@ -428,7 +429,7 @@ Item {
                     x: 14; y: 66; width: parent.width - 24
                     Title {
                         width: parent.width; font.pixelSize: 13
-                        text: root.hasPlayer ? (root.player.track || root.player.identity) : "Çalınan Yok"
+                        text: root.hasPlayer ? (root.player.track || root.player.identity) : Translations.tr("media_no_playback")
                     }
                     Sub {
                         width: parent.width
@@ -474,8 +475,8 @@ Item {
                 Column {
                     x: 62; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - 10
-                    Title { text: "Odak"; width: parent.width }
-                    Sub { text: "Rahatsız Etme"; visible: root.dndOn; width: parent.width }
+                    Title { text: Translations.tr("focus_label"); width: parent.width }
+                    Sub { text: Translations.tr("dnd_label"); visible: root.dndOn; width: parent.width }
                 }
             }
             CircleButton {
@@ -493,7 +494,7 @@ Item {
             Glass {
                 x: 0; y: 3 * (root.u + root.g); width: root.fullW; height: root.u
                 radius: 26; hoverable: false
-                Title { x: 18; y: 9; text: "Ekran" }
+                Title { x: 18; y: 9; text: Translations.tr("osd_display") }
                 Repeater {
                     id: displays
                     model: brightnessCtl.displays
@@ -515,7 +516,7 @@ Item {
             Glass {
                 x: 0; y: 4 * (root.u + root.g); width: root.fullW; height: root.u
                 radius: 26; hoverable: false
-                Title { x: 18; y: 9; text: "Ses" }
+                Title { x: 18; y: 9; text: Translations.tr("osd_volume") }
                 ThinSlider {
                     x: 16; y: 32; width: root.fullW - 32
                     leftGlyph: "spkLow"; rightGlyph: "spkHigh"; leftSize: 16; rightSize: 20
@@ -568,8 +569,8 @@ Item {
                 Column {
                     x: 62; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - 10
-                    Title { text: "Görünüm"; width: parent.width }
-                    Sub { text: root.light ? "Açık" : "Koyu"; width: parent.width }
+                    Title { text: Translations.tr("appearance_label"); width: parent.width }
+                    Sub { text: root.light ? Translations.tr("appearance_light") : Translations.tr("appearance_dark"); width: parent.width }
                 }
             }
         }
@@ -631,7 +632,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     visible: listView.count === 0
-                    text: root.page === "wifi" ? (root.wifiOn ? "Ağlar aranıyor…" : "Wi-Fi kapalı") : (root.btOn ? "Aygıt yok" : "Bluetooth kapalı")
+                    text: root.page === "wifi" ? (root.wifiOn ? Translations.tr("wifi_searching") : Translations.tr("wifi_disabled")) : (root.btOn ? Translations.tr("bluetooth_no_device") : Translations.tr("bluetooth_disabled"))
                     color: root.textDim; font.family: root.fontName; font.pixelSize: 13
                 }
             }
@@ -707,7 +708,7 @@ Item {
                             id: join
                             signal clicked()
                             width: 70; height: 30; radius: 15; color: root.accent
-                            Text { anchors.centerIn: parent; text: "Katıl"; color: "white"; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
+                            Text { anchors.centerIn: parent; text: Translations.tr("network_join"); color: "white"; font.family: root.fontName; font.pixelSize: 12; font.weight: Font.DemiBold }
                             MouseArea { anchors.fill: parent; onClicked: join.clicked() }
                             onClicked: {
                                 const d = parent.parent.md
@@ -748,7 +749,7 @@ Item {
                     Text {
                         anchors.right: parent.right; anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: parent.conn ? "Bağlı" : ""
+                        text: parent.conn ? Translations.tr("network_connected") : ""
                         color: root.textDim; font.family: root.fontName; font.pixelSize: 12
                     }
                     MouseArea {
@@ -773,7 +774,7 @@ Item {
                     color: fma.containsMouse ? root.fg(0.122) : "transparent"
                     Text {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
-                        text: root.page === "wifi" ? "Wi-Fi Ayarları…" : "Bluetooth Ayarları…"
+                        text: root.page === "wifi" ? Translations.tr("wifi_settings") : Translations.tr("bluetooth_settings")
                         color: root.textMain; font.family: root.fontName; font.pixelSize: 13
                     }
                     MouseArea {

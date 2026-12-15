@@ -12,6 +12,9 @@ import shiboken6
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
 
+sys.path.insert(0, str(HERE.parent / 'tahoe-i18n'))
+from tahoe_i18n import tr as i18n_tr
+
 app = QApplication(sys.argv)
 app.setDesktopFileName('local.spotlight')
 app.setApplicationName('Spotlight Search')
@@ -60,23 +63,24 @@ def localized(sec, key):
     return sec.get(key, '')
 
 
-# Tahoe Spotlight "Applications" chips (App Store style categories, Turkish macOS names)
-CAT_ORDER = ['Araçlar', 'Sosyal', 'İnternet', 'Verimlilik ve Finans', 'Fotoğraf ve Video', 'Müzik',
-             'Geliştirici Araçları', 'Oyunlar', 'Eğitim', 'Diğer']
+# Tahoe Spotlight "Applications" chips (App Store style categories). Internal logical keys;
+# translated to the display label by tahoe_i18n.tr() in appCategories()/the QML chip delegate.
+CAT_ORDER = ['cat_tools', 'cat_social', 'cat_internet', 'cat_productivity', 'cat_photo_video', 'cat_music',
+             'cat_dev', 'cat_games', 'cat_education', 'cat_other']
 
 
 def app_category(cats):
     c = set(x for x in cats.split(';') if x)
-    if 'Game' in c: return 'Oyunlar'
-    if 'Development' in c: return 'Geliştirici Araçları'
-    if c & {'Chat', 'InstantMessaging', 'Email', 'VideoConference', 'IRCClient'}: return 'Sosyal'
-    if c & {'Graphics', 'Photography', 'Video', '2DGraphics', '3DGraphics', 'RasterGraphics', 'VectorGraphics'}: return 'Fotoğraf ve Video'
-    if c & {'Audio', 'Music', 'Player'} or 'AudioVideo' in c: return 'Müzik'
-    if c & {'WebBrowser', 'Network', 'FileTransfer', 'P2P'}: return 'İnternet'
-    if c & {'Office', 'Finance', 'ProjectManagement', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Calendar'}: return 'Verimlilik ve Finans'
-    if c & {'Education', 'Science', 'Math'}: return 'Eğitim'
-    if c & {'Utility', 'System', 'Settings', 'Accessibility', 'Archiving', 'TextEditor', 'FileManager', 'Monitor'}: return 'Araçlar'
-    return 'Diğer'
+    if 'Game' in c: return 'cat_games'
+    if 'Development' in c: return 'cat_dev'
+    if c & {'Chat', 'InstantMessaging', 'Email', 'VideoConference', 'IRCClient'}: return 'cat_social'
+    if c & {'Graphics', 'Photography', 'Video', '2DGraphics', '3DGraphics', 'RasterGraphics', 'VectorGraphics'}: return 'cat_photo_video'
+    if c & {'Audio', 'Music', 'Player'} or 'AudioVideo' in c: return 'cat_music'
+    if c & {'WebBrowser', 'Network', 'FileTransfer', 'P2P'}: return 'cat_internet'
+    if c & {'Office', 'Finance', 'ProjectManagement', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Calendar'}: return 'cat_productivity'
+    if c & {'Education', 'Science', 'Math'}: return 'cat_education'
+    if c & {'Utility', 'System', 'Settings', 'Accessibility', 'Archiving', 'TextEditor', 'FileManager', 'Monitor'}: return 'cat_tools'
+    return 'cat_other'
 
 
 def suggested_ids(limit=5):
@@ -149,7 +153,7 @@ def recent_files(limit=40):
         icon = 'folder' if p.is_dir() else (mt.iconName() if mt.isValid() else 'text-x-generic')
         parent = str(p.parent).replace(str(HOME), '~', 1)
         out.append({'display': p.name or str(p), 'decoration': icon, 'subtext': parent,
-                    'category': 'Son Kullanılanlar', 'payload': str(p)})
+                    'category': i18n_tr('recents'), 'payload': str(p)})
         if len(out) >= limit:
             break
     return out
@@ -158,20 +162,20 @@ def recent_files(limit=40):
 # ---------------------------------------------------------------- actions
 QDBUS = '@QTBINS@/qdbus'
 ACTIONS = [
-    ('lock', 'Ekranı Kilitle', 'system-lock-screen', ['loginctl', 'lock-session']),
-    ('sleep', 'Uyku', 'system-suspend', ['systemctl', 'suspend']),
-    ('restart', 'Yeniden Başlat…', 'system-reboot', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptReboot']),
-    ('shutdown', 'Kapat…', 'system-shutdown', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptShutDown']),
-    ('logout', 'Oturumu Kapat…', 'system-log-out', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptLogout']),
-    ('settings', 'Sistem Ayarları', 'preferences-system', ['kstart', 'systemsettings']),
-    ('screenshot', 'Ekran Görüntüsü Al', 'spectacle', ['spectacle']),
-    ('region', 'Bölge Ekran Görüntüsü', 'spectacle', ['spectacle', '-r']),
-    ('terminal', 'Yeni Terminal Penceresi', 'utilities-terminal', ['konsole']),
-    ('home', 'Ana Klasörü Aç', 'user-home', ['xdg-open', str(HOME)]),
-    ('desktop', 'Masaüstünü Göster', 'user-desktop', [QDBUS, 'org.kde.kglobalaccel', '/component/kwin', 'invokeShortcut', 'Show Desktop']),
-    ('overview', 'Genel Bakış', 'view-app-grid', [QDBUS, 'org.kde.kglobalaccel', '/component/kwin', 'invokeShortcut', 'Overview']),
-    ('trash', 'Çöp Kutusunu Boşalt', 'user-trash-full', ['gio', 'trash', '--empty']),
-    ('monitor', 'Sistem Monitörü', 'utilities-system-monitor', ['plasma-systemmonitor']),
+    ('lock', i18n_tr('action_lock'), 'system-lock-screen', ['loginctl', 'lock-session']),
+    ('sleep', i18n_tr('action_sleep'), 'system-suspend', ['systemctl', 'suspend']),
+    ('restart', i18n_tr('action_restart'), 'system-reboot', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptReboot']),
+    ('shutdown', i18n_tr('action_shutdown'), 'system-shutdown', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptShutDown']),
+    ('logout', i18n_tr('action_logout'), 'system-log-out', [QDBUS, 'org.kde.LogoutPrompt', '/LogoutPrompt', 'promptLogout']),
+    ('settings', i18n_tr('action_settings'), 'preferences-system', ['kstart', 'systemsettings']),
+    ('screenshot', i18n_tr('action_screenshot'), 'spectacle', ['spectacle']),
+    ('region', i18n_tr('action_region'), 'spectacle', ['spectacle', '-r']),
+    ('terminal', i18n_tr('action_terminal'), 'utilities-terminal', ['konsole']),
+    ('home', i18n_tr('action_home'), 'user-home', ['xdg-open', str(HOME)]),
+    ('desktop', i18n_tr('action_desktop'), 'user-desktop', [QDBUS, 'org.kde.kglobalaccel', '/component/kwin', 'invokeShortcut', 'Show Desktop']),
+    ('overview', i18n_tr('action_overview'), 'view-app-grid', [QDBUS, 'org.kde.kglobalaccel', '/component/kwin', 'invokeShortcut', 'Overview']),
+    ('trash', i18n_tr('action_trash'), 'user-trash-full', ['gio', 'trash', '--empty']),
+    ('monitor', i18n_tr('action_monitor'), 'utilities-system-monitor', ['plasma-systemmonitor']),
 ]
 ACTION_CMD = {a[0]: a[3] for a in ACTIONS}
 
@@ -248,7 +252,7 @@ class Bridge(QObject):
 
     @Slot(result='QVariantList')
     def actions(self):
-        return [{'display': n, 'decoration': i, 'subtext': 'Eylem', 'category': 'Eylemler', 'payload': k}
+        return [{'display': n, 'decoration': i, 'subtext': i18n_tr('action_subtext'), 'category': i18n_tr('actions_category'), 'payload': k}
                 for k, n, i, _ in ACTIONS]
 
     @Slot(result='QVariantList')
@@ -261,8 +265,8 @@ class Bridge(QObject):
             one = ' '.join(str(t).split())
             if not one:
                 continue
-            out.append({'display': one[:160], 'decoration': 'edit-paste', 'subtext': f'{len(str(t))} karakter',
-                        'category': 'Pano Geçmişi', 'payload': str(t)})
+            out.append({'display': one[:160], 'decoration': 'edit-paste', 'subtext': i18n_tr('char_count_subtext', len(str(t))),
+                        'category': i18n_tr('clipboard_history'), 'payload': str(t)})
         return out
 
     @Slot(str)
@@ -339,6 +343,7 @@ view.setColor(QColor('transparent'))
 view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 view.setTitle('Spotlight Search')
 view.engine().addImportPath('@QTQML@')
+view.engine().addImportPath(str(Path.home() / '.local/lib/qt6/qml'))
 # --- adaptive glass (2026-11-26): QML darkens the glass on light wallpapers so white text stays
 # readable (macOS dark-mode style). glassTone.dim: 0 = dark wallpaper (unchanged) .. 1 = white wallpaper.
 # Wallpaper lightness comes from tahoe-bartint (local.TahoeBar glassLightness / glassLightnessChanged).

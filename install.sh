@@ -179,8 +179,12 @@ subst() { # replace placeholders in text files under $1
 say "Installing Tahoe components"
 mkdir -p "$BIN" "$UNITS" "$LS/plasma/plasmoids" "$LS/kwin/scripts" "$LS/kwin/tabbox" "$LS/kwin/effects" \
          "$LS/tahoe-overrides" "$LS/sounds" "$LS/applications" "$LS/icons/hicolor/scalable/places" \
-         "$LS/konsole" "$LS/kxmlgui5/konsole" "$HOME/.config/fontconfig/conf.d" "$HOME/.config/plasma-workspace/env"
+         "$LS/konsole" "$LS/kxmlgui5/konsole" "$HOME/.config/fontconfig/conf.d" "$HOME/.config/plasma-workspace/env" \
+         "$HOME/.local/lib/qt6/qml/org/tahoe/i18n"
 for a in "$C"/apps/*; do rm -rf "$LS/$(basename "$a")"; cp -r "$a" "$LS/"; subst "$LS/$(basename "$a")"; done
+# Tahoe runtime language switch (Turkish/English): QML singleton, loaded via ~/.local/lib/qt6/qml
+# (same QML_IMPORT_PATH mechanism as the WaveTask dock plugin, set up by plasma-env/tahoe-i18n.sh below)
+cp -r "$C/qml/org/tahoe/i18n/." "$HOME/.local/lib/qt6/qml/org/tahoe/i18n/"
 for p in "$C"/plasmoids/*; do rm -rf "$LS/plasma/plasmoids/$(basename "$p")"; cp -r "$p" "$LS/plasma/plasmoids/"; subst "$LS/plasma/plasmoids/$(basename "$p")"; done
 cp -r "$C/kwin/scripts/." "$LS/kwin/scripts/"
 rm -rf "$LS/kwin/tabbox/tahoe"; cp -r "$C/kwin/tabbox/tahoe" "$LS/kwin/tabbox/"
@@ -203,7 +207,7 @@ mkdir -p "$LS/tahoe-overrides/gtk-corners"; cp "$C"/gtk-corners/*.css "$LS/tahoe
 # KDE Rounded Corners installed -> configure it; tahoe-corners also squares the decorations + GTK CSD frames (no double arcs)
 if compgen -G '/usr/lib*/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so' >/dev/null \
    || compgen -G '/usr/lib/*/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so' >/dev/null; then "$BIN/tahoe-corners" dark; fi
-cp "$C/plasma-env/wavetask.sh" "$HOME/.config/plasma-workspace/env/"; subst "$HOME/.config/plasma-workspace/env"
+cp "$C/plasma-env/wavetask.sh" "$C/plasma-env/tahoe-i18n.sh" "$HOME/.config/plasma-workspace/env/"; subst "$HOME/.config/plasma-workspace/env"
 mkdir -p "$HOME/.local/src/kirigami-tahoe"; rm -rf "$HOME/.local/src/kirigami-tahoe/patches"
 cp -r "$C/kirigami/patches" "$HOME/.local/src/kirigami-tahoe/"
 install -m755 "$C/kirigami/tahoe-kirigami-tabs" "$BIN/"; subst "$BIN"

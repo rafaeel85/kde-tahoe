@@ -81,8 +81,8 @@ square corners again (journal: `built for a different version of KWin`) before t
 > Do **not** apply a *Global Theme* in System Settings: it replaces the menu bar, Dock, decoration and wallpaper. Use `tahoe-appearance` for Light/Dark.
 
 ### Notes
-- The UI text in the Tahoe components is **Turkish** for now (`Denetim Merkezi`, `Uyut`, …). Translations are welcome.
-- The weather item uses the place set in a Plasma *Weather Report* widget. If you have none, it defaults to London. Change it in the menu-bar item's config (`weatherSource`).
+- The UI text in the Tahoe components ships in **Turkish and English**, picked automatically from your system locale (`$LANG`). Run `tahoe-lang en`, `tahoe-lang tr`, or `tahoe-lang auto` to switch; `tahoe-lang status` shows the current setting. More translations are welcome — see `components/qml/org/tahoe/i18n/Translations.qml` and `components/apps/tahoe-i18n/tahoe_i18n.py`.
+- The weather item uses the place set in a Plasma *Weather Report* widget. If you have none, it defaults to your installed locale's region. Change it in the menu-bar item's config (`weatherSource`).
 - The Dock launchers default to Discover, Firefox, System Settings, Terminal, Files and Trash. Drag apps in or out to change them.
 
 ## How it is built

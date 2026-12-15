@@ -3,7 +3,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="kind" type="String"><default>clock</default></entry>
-    <entry name="weatherSource" type="String"><default>bbcukmet|weather|London, Greater London, GB|2643743</default></entry>
+    <entry name="weatherSource" type="String"><default>bbcukmet|weather|Baku, Azerbaijan, AZ|587084</default></entry>
     <entry name="showPercent" type="Bool"><default>false</default></entry>
   </group>
 </kcfg>

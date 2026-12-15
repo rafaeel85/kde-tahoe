@@ -10,6 +10,7 @@ import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
 import org.kde.taskmanager as TaskManager
+import org.tahoe.i18n
 
 PlasmoidItem {
     id: root
@@ -18,7 +19,7 @@ PlasmoidItem {
     Plasmoid.icon: inhibited ? "notifications-disabled" : "notifications"
     Plasmoid.status: historyModel.activeNotificationsCount > 0 || popupModel.activeJobsCount > 0
                      ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
-    toolTipMainText: "Bildirimler"
+    toolTipMainText: Translations.tr("notifications_title")
     preferredRepresentation: compactRepresentation
 
     readonly property int edge: 10
@@ -281,12 +282,12 @@ PlasmoidItem {
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
-            Kirigami.Heading { text: "Bildirimler"; level: 3; Layout.fillWidth: true }
+            Kirigami.Heading { text: Translations.tr("notifications_title"); level: 3; Layout.fillWidth: true }
             PC3.ToolButton {
                 icon.name: root.inhibited ? "notifications-disabled" : "notifications"
                 checkable: true
                 checked: root.inhibited
-                text: "Rahatsız Etme"
+                text: Translations.tr("do_not_disturb")
                 onClicked: {
                     if (root.inhibited) {
                         settings.notificationsInhibitedUntil = undefined;
@@ -305,7 +306,7 @@ PlasmoidItem {
                 icon.name: "edit-clear-history"
                 enabled: historyModel.count > 0
                 onClicked: historyModel.clear(NotificationManager.Notifications.ClearExpired)
-                PC3.ToolTip.text: "Geçmişi temizle"
+                PC3.ToolTip.text: Translations.tr("clear_history")
                 PC3.ToolTip.visible: hovered
             }
         }
@@ -346,7 +347,7 @@ PlasmoidItem {
                 PC3.Label {
                     anchors.centerIn: parent
                     visible: parent.count === 0
-                    text: "Bildirim yok"
+                    text: Translations.tr("no_notifications")
                     opacity: 0.6
                 }
             }

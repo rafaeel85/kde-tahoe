@@ -1,0 +1,32 @@
+#!/bin/bash
+# tahoe-lang en|tr|auto|status — switch the Tahoe desktop's runtime UI language.
+# Writes ~/.config/tahoe/language, read by org.tahoe.i18n (QML) and tahoe_i18n.py (Python helpers).
+# "auto" removes the override: language then follows the system locale (Qt.locale() / $LANG) again.
+set -u
+CONF="$HOME/.config/tahoe/language"
+mode=${1:-status}
+case "$mode" in
+  status)
+    [ -f "$CONF" ] && cat "$CONF" || echo auto
+    exit 0
+    ;;
+  en|tr)
+    mkdir -p "$(dirname "$CONF")"
+    printf '%s' "$mode" > "$CONF"
+    ;;
+  auto)
+    rm -f "$CONF"
+    ;;
+  *)
+    echo "usage: tahoe-lang en|tr|auto|status" >&2
+    exit 2
+    ;;
+esac
+# Restart the Tahoe python+QML helper apps so they pick up the new language immediately
+# (they read the config file once at startup). Plain plasmoids (notifications, appname, menuitem)
+# re-evaluate Translations.lang on their own QML engine's next reload; they do NOT restart here —
+# restarting plasmashell is disruptive, so run it yourself if you need those to update immediately.
+for svc in tahoe-cc.service tahoe-menus.service tahoe-osd.service spotlight-search.service; do
+  systemctl --user is-active --quiet "$svc" && systemctl --user restart "$svc"
+done
+echo "$mode"

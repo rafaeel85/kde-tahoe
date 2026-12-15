@@ -17,15 +17,15 @@ rm -rf "$UNITS/plasma-krunner.service.d"
 systemctl --user daemon-reload
 
 echo "==> Removing Tahoe components"
-rm -rf "$LS"/{spotlight-tahoe,tahoe-cc,tahoe-menus,tahoe-osd,tahoe-bartint,tahoe-overrides} \
+rm -rf "$LS"/{spotlight-tahoe,tahoe-cc,tahoe-menus,tahoe-osd,tahoe-bartint,tahoe-overrides,tahoe-i18n} \
        "$LS"/plasma/plasmoids/{local.tahoe.appname,local.tahoe.controlcenter,local.tahoe.menuitem,local.tahoe.notifications,local.tahoe.search,local.desktop.persistentmenu} \
        "$LS"/kwin/scripts/{spotlight-center,tahoe-center-windows} "$LS/kwin/tabbox/tahoe" "$LS/kwin/effects/launchpad-smooth" \
        "$LS/plasma/shells/org.kde.plasma.desktop" "$LS/sounds/Tahoe-Glass" \
        "$LS"/applications/{local.spotlight.desktop,local.tahoecc.desktop,local.tahoe.bgsample.desktop,mac-trash.desktop,org.kde.konsole.desktop} \
        "$LS"/applications/local.dock-{1..9}.desktop \
-       "$HOME/.local/libexec/tahoe-bgsample" \
-       "$HOME/.config/fontconfig/conf.d/99-tahoe-rendering.conf" "$HOME/.config/plasma-workspace/env/wavetask.sh"
-rm -f "$BIN"/{spotlight-search,tahoe-cc,dock-number,konsole-hide-toolbars,systemsettings-stable,tahoe-health-check,tahoe-kirigami-tabs,tahoe-appearance,tahoe-corners,tahoe-corners-rebuild,tahoe-gtk-corners,tahoe-konsole}
+       "$HOME/.local/libexec/tahoe-bgsample" "$HOME/.local/lib/qt6/qml/org/tahoe/i18n" "$HOME/.config/tahoe" \
+       "$HOME/.config/fontconfig/conf.d/99-tahoe-rendering.conf" "$HOME/.config/plasma-workspace/env/wavetask.sh" "$HOME/.config/plasma-workspace/env/tahoe-i18n.sh"
+rm -f "$BIN"/{spotlight-search,tahoe-cc,dock-number,konsole-hide-toolbars,systemsettings-stable,tahoe-health-check,tahoe-kirigami-tabs,tahoe-appearance,tahoe-corners,tahoe-corners-rebuild,tahoe-gtk-corners,tahoe-konsole,tahoe-lang}
 for f in "$HOME"/.config/gtk-{3,4}.0/gtk.css; do [ -f "$f" ] && sed -i "/TAHOE-CORNERS BEGIN/,/TAHOE-CORNERS END/d" "$f"; done
 rm -rf "$LS"/plasma/desktoptheme/MacTahoe-Light-Clear "$LS"/aurorae/themes/MacTahoe-Light-Windows "$LS"/konsole/SequoiaGlassLight.{profile,colorscheme}
 rm -f "$LS"/icons/hicolor/scalable/places/tahoe-sb-*.svg

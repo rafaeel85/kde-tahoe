@@ -10,9 +10,13 @@ from PySide6.QtWidgets import QApplication
 import shiboken6
 
 HERE = Path(__file__).resolve().parent
+
+sys.path.insert(0, str(HERE.parent / 'tahoe-i18n'))
+from tahoe_i18n import tr as i18n_tr
+
 app = QApplication(sys.argv)
 app.setDesktopFileName('local.tahoecc')
-app.setApplicationName('Denetim Merkezi')
+app.setApplicationName(i18n_tr('control_center_window_title'))
 app.setQuitOnLastWindowClosed(False)
 app.setQuitLockEnabled(False)
 app.setFont(QFont('Inter', 10))
@@ -104,8 +108,9 @@ bridge = Bridge()
 view = QQuickView()
 view.setColor(QColor('transparent'))
 view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
-view.setTitle('Denetim Merkezi')
+view.setTitle(i18n_tr('control_center_window_title'))
 view.engine().addImportPath('@QTQML@')
+view.engine().addImportPath(str(Path.home() / '.local/lib/qt6/qml'))
 # --- adaptive glass (2026-11-26): QML darkens the glass on light wallpapers so white text stays
 # readable (macOS dark-mode style). glassTone.dim: 0 = dark wallpaper (unchanged) .. 1 = white wallpaper.
 # Wallpaper lightness comes from tahoe-bartint (local.TahoeBar glassLightness / glassLightnessChanged).

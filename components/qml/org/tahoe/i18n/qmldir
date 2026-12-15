@@ -1,0 +1,2 @@
+module org.tahoe.i18n
+singleton Translations 1.0 Translations.qml
