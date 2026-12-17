@@ -46,6 +46,12 @@ Item {
     readonly property string fontName: "Inter"
 
     // ---------- state
+    // 2026-12-18: hard guard against stray keystrokes being swallowed into the search
+    // field when the window ends up with focus it wasn't explicitly given (e.g. picked as
+    // KWin's keyboard-focus fallback right after "Show Desktop"). Only opened()/closed()
+    // (called from Python's display()/dismiss()) flip this, so no keypress can type into
+    // the field or pop the window open unless Meta+X (or the D-Bus API) actually asked for it.
+    property bool isOpen: false
     property int mode: 0   // 0 all, 1 apps, 2 files, 3 actions, 4 clipboard
     readonly property var modeIcons: ["search", "apps", "files", "actions", "clipboard"]
     readonly property var modeNames: ["", Translations.tr("spotlight_mode_apps"), Translations.tr("spotlight_mode_files"), Translations.tr("spotlight_mode_actions"), Translations.tr("spotlight_mode_clipboard")]
@@ -85,12 +91,18 @@ Item {
 
     // ---------- API used from Python / D-Bus
     function opened() {
+        isOpen = true
         appsCache = null
         mode = 0
         field.text = ""
         field.forceActiveFocus()
         intro.restart()
         Qt.callLater(pushShapes)
+    }
+    function closed() {
+        isOpen = false
+        field.text = ""
+        field.focus = false
     }
     function search(text) { field.text = text; field.forceActiveFocus() }
     function resultCount() { return useGrid ? grid.count : list.count }
@@ -460,6 +472,8 @@ Item {
                 height: 40
                 background: Item {}
                 padding: 0
+                enabled: root.isOpen
+                focus: root.isOpen
                 color: root.textMain
                 selectionColor: "#5a0b5fd6"
                 selectedTextColor: root.textMain
