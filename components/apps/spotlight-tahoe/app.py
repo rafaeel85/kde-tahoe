@@ -190,6 +190,7 @@ class Bridge(QObject):
     @Slot()
     def display(self):
         sampleBackground()   # adapt glass to the window actually behind Spotlight (2026-12-04)
+        view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         root.opened()
         view.show(); view.raise_(); view.requestActivate()
 
@@ -202,7 +203,15 @@ class Bridge(QObject):
 
     @Slot()
     def dismiss(self):
+        # 2026-12-18: a hidden Qt.Tool+WindowStaysOnTopHint surface could still end up as
+        # KWin's fallback keyboard-focus target once nothing else is focused (e.g. right
+        # after "Show Desktop"), silently swallowing the next keypresses into the search
+        # field and then popping Spotlight back up with stale text. WindowDoesNotAcceptFocus
+        # while hidden stops it from ever being handed focus it isn't actively shown for.
+        view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
         view.hide()
+        if root is not None:
+            root.closed()
 
     @Slot(str)
     def query(self, text):
@@ -340,7 +349,7 @@ SHAPES = []
 
 view = QQuickView()
 view.setColor(QColor('transparent'))
-view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
 view.setTitle('Spotlight Search')
 view.engine().addImportPath('@QTQML@')
 view.engine().addImportPath(str(Path.home() / '.local/lib/qt6/qml'))

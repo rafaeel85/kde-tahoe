@@ -14,6 +14,7 @@ for u in tahoe-cc.service tahoe-menus.service tahoe-osd.service tahoe-bartint.se
   rm -f "$UNITS/$u"
 done
 rm -rf "$UNITS/plasma-krunner.service.d"
+systemctl --user unmask plasma-krunner.service >/dev/null 2>&1
 systemctl --user daemon-reload
 
 echo "==> Removing Tahoe components"

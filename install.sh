@@ -293,6 +293,12 @@ if [ "$SESSION" = 1 ]; then
 systemctl --user daemon-reload
 systemctl --user enable tahoe-cc.service tahoe-menus.service tahoe-osd.service tahoe-bartint.service spotlight-search.service \
   tahoe-health-sync.service konsole-hide-toolbars.path tahoe-gtk-corners.path >/dev/null 2>&1 || true
+# 2026-12-18: stock KRunner is compiled to grab any printable keypress on an empty desktop
+# (Folder View's "Activates KRunner" typing mode) and pop its own search bar, which looks
+# enough like Spotlight's glass pill to be confused with it and fires even without Meta+X.
+# Mask it so only Spotlight's own D-Bus API / Meta+X can ever open a search popup.
+systemctl --user mask plasma-krunner.service >/dev/null 2>&1 || true
+systemctl --user stop plasma-krunner.service >/dev/null 2>&1 || true
 fi
 "$BIN/tahoe-health-check" --sync
 kbuildsycoca6 >/dev/null 2>&1 || true
