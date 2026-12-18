@@ -1,6 +1,10 @@
 [Unit]
 Description=macOS Tahoe style Spotlight search
+After=plasma-plasmashell.service
 [Service]
 ExecStart=/usr/bin/python3 @HOME@/.local/share/spotlight-tahoe/app.py
 Restart=always
 RestartSec=1
+
+[Install]
+WantedBy=plasma-workspace.target
