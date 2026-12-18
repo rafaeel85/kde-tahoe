@@ -262,6 +262,16 @@ kw kwinrulesrc tahoe-osd-nofocus above true
 kw kwinrulesrc tahoe-osd-nofocus aboverule 2
 order=$(kreadconfig6 --file kwinrulesrc --group General --key Order)
 case ",$order," in *,tahoe-osd-nofocus,*) ;; *) kw kwinrulesrc General Order "${order:+$order,}tahoe-osd-nofocus" ;; esac
+# Plasma's own config dialogs (desktop/folder settings, widget config, ...) don't register as Normal/Dialog
+# windows to KWin effects, so Rounded Corners never rounds them. Force the type so it does.
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal Description "Tahoe - force Normal type on plasmashell config dialogs (rounded corners)"
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal wmclass org.kde.plasmashell
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal wmclasscomplete false
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal wmclassmatch 1
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal type 0
+kw kwinrulesrc tahoe-plasmashell-dialogs-normal typerule 2
+order=$(kreadconfig6 --file kwinrulesrc --group General --key Order)
+case ",$order," in *,tahoe-plasmashell-dialogs-normal,*) ;; *) kw kwinrulesrc General Order "${order:+$order,}tahoe-plasmashell-dialogs-normal" ;; esac
 # Meta+1..9 open Dock items (local.dock-N.desktop) -> take the keys away from Plasma's task-manager entries
 for n in 1 2 3 4 5 6 7 8 9; do
   if [ "$SESSION" = 1 ]; then
