@@ -38,6 +38,7 @@ QtObject {
         clear_history:            { tr: "Geçmişi temizle",             en: "Clear history" },
         no_notifications:         { tr: "Bildirim yok",                 en: "No Notifications" },
         job_file_count:           { tr: "%1 / %2 dosya",                en: "%1 / %2 files" },
+        job_group_count:          { tr: "%1 / %2 tamamlandı",           en: "%1 / %2 done" },
         job_suspended:            { tr: "Duraklatıldı",                 en: "Paused" },
         time_sec_left:            { tr: "%1 sn kaldı",                  en: "%1 sec left" },
         time_min_left:            { tr: "~%1 dk kaldı",                 en: "~%1 min left" },

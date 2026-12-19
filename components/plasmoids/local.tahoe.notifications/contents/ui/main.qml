@@ -77,13 +77,16 @@ PlasmoidItem {
         const r = root.screenRect;
         if (r.width <= 0) return;
         let y = r.y + root.menubar + root.edge;
+        let shown = 0;
         for (let i = 0; i < popups.count; ++i) {
             const p = popups.objectAt(i);
             if (!p) continue;
+            if (p.isJob && !p.isGroupPrimary) { p.visible = false; continue; }
             p.x = r.x + r.width - p.width - root.edge;
             p.y = y;
             y += p.height + (p.height > 0 ? root.spacing : 0);
-            p.visible = (i === 0) || (p.y + p.height < r.y + r.height * 0.85);
+            p.visible = (shown === 0) || (p.y + p.height < r.y + r.height * 0.85);
+            ++shown;
         }
     }
     Timer { id: repositionTimer; interval: 120; onTriggered: root.positionPopups() }
@@ -128,6 +131,21 @@ PlasmoidItem {
 
     function pidx(i) { return popupModel.index(i, 0); }
 
+    // ------------------------------------------------------------------ job grouping
+    // Several simultaneous Job-type notifications from the same app (e.g. many Flatpak
+    // package updates running one after another) are combined into a single popup with
+    // one overall percentage instead of a separate bar jumping back to 0% per package.
+    property int jobGroupVersion: 0
+    function jobMembersFor(appName) {
+        root.jobGroupVersion;
+        const members = [];
+        for (let i = 0; i < popups.count; ++i) {
+            const p = popups.objectAt(i);
+            if (p && p.isJob && p.applicationName === appName) members.push(p);
+        }
+        return members;
+    }
+
     // ------------------------------------------------------------------ popups
     Instantiator {
         id: popups
@@ -169,6 +187,25 @@ PlasmoidItem {
             readonly property bool isJob: ntype === NotificationManager.Notifications.JobType
             property var fallbackWindowIdx: null
 
+            readonly property var groupMembers: isJob ? root.jobMembersFor(applicationName) : [popup]
+            readonly property bool isGroupPrimary: !isJob || groupMembers.length === 0 || groupMembers[0] === popup
+            readonly property int groupTotalCount: groupMembers.length
+            readonly property int groupDoneCount: groupMembers.filter(m => m.percentage >= 100).length
+            readonly property int groupPercentage: {
+                if (groupMembers.length === 0) return percentage;
+                let s = 0;
+                for (const m of groupMembers) s += m.percentage;
+                return Math.round(s / groupMembers.length);
+            }
+            // Some job backends (seen with Discover's Flatpak update jobs) never flip jobState to
+            // JobStateStopped once a transfer reaches 100%, so the popup would otherwise sit there
+            // forever. Auto-dismiss this row once it's visibly done and stays that way a moment.
+            property Timer staleFinishedTimer: Timer {
+                interval: 3000
+                running: popup.isJob && popup.percentage >= 100 && popup.jobState !== NotificationManager.Notifications.JobStateStopped
+                onTriggered: popup.model.dismissed = true
+            }
+
             readonly property int effectiveTimeout: {
                 if (isJob) return (jobState === NotificationManager.Notifications.JobStateStopped && !settings.permanentJobPopups) ? settings.popupTimeout : 0;
                 if (timeout === -1) return (critical ? settings.popupTimeout * 3 : settings.popupTimeout) + (urls && urls.length > 0 ? 5000 : 0);
@@ -207,20 +244,22 @@ PlasmoidItem {
                 time: isNaN(popup.updated) ? popup.created : popup.updated
                 actionNames: popup.actionNames
                 actionLabels: popup.actionLabels
-                percentage: popup.percentage
+                percentage: popup.isJob ? popup.groupPercentage : popup.percentage
+                groupTotal: popup.groupTotalCount
+                groupDone: popup.groupDoneCount
                 jobState: popup.jobState
                 jobDetails: popup.jobDetails
-                killable: popup.killable
-                suspendable: popup.suspendable
+                killable: popup.groupMembers.some(m => m.killable)
+                suspendable: popup.groupMembers.some(m => m.suspendable)
                 closable: popup.closable || popup.isJob
                 now: root.tick
                 onClicked: popup.activate()
-                onCloseClicked: popup.isJob ? (popup.model.dismissed = true) : popup.closeIt()
+                onCloseClicked: popup.isJob ? popup.groupMembers.forEach(m => m.model.dismissed = true) : popup.closeIt()
                 onActionClicked: name => popupModel.invokeAction(root.pidx(popup.index), name,
                                      popup.resident ? NotificationManager.Notifications.None : NotificationManager.Notifications.Close)
-                onKillClicked: popupModel.killJob(root.pidx(popup.index))
-                onSuspendClicked: popupModel.suspendJob(root.pidx(popup.index))
-                onResumeClicked: popupModel.resumeJob(root.pidx(popup.index))
+                onKillClicked: popup.groupMembers.forEach(m => popupModel.killJob(root.pidx(m.index)))
+                onSuspendClicked: popup.groupMembers.forEach(m => popupModel.suspendJob(root.pidx(m.index)))
+                onResumeClicked: popup.groupMembers.forEach(m => popupModel.resumeJob(root.pidx(m.index)))
                 onHoveredChanged: if (hovered) popup.model.read = true
             }
 
@@ -255,11 +294,13 @@ PlasmoidItem {
             }
         }
         onObjectAdded: (index, object) => {
+            root.jobGroupVersion++;
             root.positionPopups();
-            object.visible = true;
-            popupModel.playSoundHint(popupModel.index(index, 0));
+            object.visible = !(object.isJob && !object.isGroupPrimary);
+            if (!object.isJob || object.isGroupPrimary) popupModel.playSoundHint(popupModel.index(index, 0));
         }
         onObjectRemoved: (index, object) => {
+            root.jobGroupVersion++;
             popupModel.startTimeout(object.notificationId);
             repositionTimer.start();
         }

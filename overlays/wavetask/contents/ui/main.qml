@@ -804,8 +804,8 @@ PlasmoidItem {
                 opacity: tasks.skinReady ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 180 } }
                 readonly property real spacing: Kirigami.Units.largeSpacing
-                readonly property real topMarginSkin: tasks.containmentItem.height - 76
-                readonly property real leftMarginSkin: tasks.containmentItem.width - 76
+                readonly property real topMarginSkin: tasks.containmentItem ? (tasks.containmentItem.height - 76) : 0
+                readonly property real leftMarginSkin: tasks.containmentItem ? (tasks.containmentItem.width - 76) : 0
 
                 property real rightPanelOffset:(tasks.vertical && !tasks.isLeftPanel) ? ((tasks.containmentItem.width / 2) + Kirigami.Units.smallSpacing * 3) : 0
 

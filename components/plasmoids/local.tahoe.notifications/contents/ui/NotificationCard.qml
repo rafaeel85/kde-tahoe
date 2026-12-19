@@ -22,6 +22,8 @@ Item {
     property int percentage: 0
     property int jobState: 0
     property var jobDetails: null
+    property int groupTotal: 1
+    property int groupDone: 0
 
     function fmtBytes(b) {
         if (!(b > 0)) return "0 B";
@@ -36,8 +38,10 @@ Item {
         return Translations.tr("time_hour_min_left", [Math.floor(sec / 3600), Math.round((sec % 3600) / 60)]);
     }
     readonly property string jobText: {
+        if (!card.isJob) return "";
+        if (card.groupTotal > 1) return Translations.tr("job_group_count", [card.groupDone, card.groupTotal]);
         const d = card.jobDetails;
-        if (!card.isJob || !d) return "";
+        if (!d) return "";
         const parts = [];
         if (d.totalBytes > 0) parts.push(fmtBytes(d.processedBytes) + " / " + fmtBytes(d.totalBytes));
         else if (d.totalFiles > 1) parts.push(Translations.tr("job_file_count", [d.processedFiles, d.totalFiles]));

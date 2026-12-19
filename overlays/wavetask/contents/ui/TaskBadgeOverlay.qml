@@ -1,6 +1,6 @@
 /*
     Tahoe: macOS-style Dock badge (red pill, white bold number, top-right of the icon).
-    Original: upstream WaveTask package/contents/ui/TaskBadgeOverlay.qml (KDE task manager)
+    Original KDE version: theme-backup-2026-11-14/wavetask-TaskBadgeOverlay.qml.before-mac-badge
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
